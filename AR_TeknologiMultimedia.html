@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>AR Organ Tubuh Manusia</title>
+
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+<style>
+  :root{--glass:rgba(40,16,28,.82);--acc:#e8557a;--ok:#2e9d62}
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  #ui{position:fixed;inset:0;z-index:999;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;
+      padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+  .top{margin:10px;padding:10px 14px;border-radius:12px;background:var(--glass);color:#fff;font-size:14px;line-height:1.45;max-width:540px;align-self:flex-start}
+  .top b{display:block;font-size:17px;margin-bottom:2px}
+  #status{display:inline-block;margin-top:5px;padding:2px 10px;border-radius:99px;background:#7a2e2e;font-size:12px}
+  #status.found{background:var(--ok)}
+  .bar{margin:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+  button{font:600 15px system-ui,sans-serif;color:#fff;background:var(--glass);border:1px solid rgba(255,255,255,.28);
+         border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;touch-action:manipulation}
+  button:active{background:var(--acc)}
+  button.on{background:var(--acc)}
+  button:focus-visible{outline:3px solid #ffd54f}
+</style>
+</head>
+
+<body>
+<div id="ui">
+  <div class="top">
+    <b id="title">Arahkan kamera ke poster</b>
+    <span id="info">Ketuk organ 3D untuk melihat fungsinya, atau tekan Kuis untuk bermain.</span><br>
+    <span id="status">Poster belum terdeteksi</span>
+  </div>
+  <div class="bar">
+    <button id="bPrev">&#9664; Sebelumnya</button>
+    <button id="bNext">Berikutnya &#9654;</button>
+    <button id="bAll">Tampilkan semua</button>
+    <button id="bQuiz">Kuis</button>
+    <button id="bPlay">Jeda animasi</button>
+    <button id="bSound">Suara: hidup</button>
+  </div>
+</div>
+
+<a-scene mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; filterMinCF: 0.0001; filterBeta: 0.001;"
+         color-space="sRGB" renderer="colorManagement: true"
+         vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+
+  <a-light type="ambient" color="#ffffff" intensity="1.1"></a-light>
+  <a-light type="directional" color="#ffffff" intensity="1.3" position="0.5 1 1"></a-light>
+
+  <a-camera position="0 0 0" look-controls="enabled: false"
+            cursor="fuse: false; rayOrigin: mouse;" raycaster="far: 10000; objects: .clickable"></a-camera>
+
+  <a-entity id="target" mindar-image-target="targetIndex: 0"></a-entity>
+</a-scene>
+
+<script>
+/* ===== DATA ORGAN =====
+   x,y = posisi di atas poster (lebar poster = 1 satuan). Cocok dengan lingkaran organ di gambar. */
+const BUMPS = [[.5,.55,.3],[-.5,.55,.3],[0,.8,.2],[.7,.1,.4],[-.7,.1,.4],[0,.3,.8],[.3,.7,-.4],[-.3,.7,-.4]];
+const ORG = {
+  otak:{ nama:"Otak", x:-0.305, y:0.193, q:"mengendalikan tubuh dan pikiran",
+    fungsi:"Pusat kendali tubuh: berpikir, mengingat, merasakan, dan menggerakkan otot.",
+    fakta:"Beratnya sekitar 1,4 kg, tetapi memakai sekitar 20% energi tubuh.",
+    shapes:[["a-sphere",{radius:1,color:"#f4a3b5",scale:"1.15 .85 .95"}],
+            ...BUMPS.map(p=>["a-sphere",{radius:.38,color:"#ee8aa0",position:p.join(" ")}])] },
+  paru:{ nama:"Paru-paru", x:-0.356, y:-0.010, q:"membantu kita bernapas",
+    fungsi:"Mengambil oksigen dari udara dan membuang karbon dioksida dari darah.",
+    fakta:"Dalam sehari kita menghirup sekitar 10.000 liter udara.",
+    pulse:"property: scale; from: 1 1 1; to: 1.14 1.14 1.14; dir: alternate; dur: 2000; loop: true; easing: easeInOutSine",
+    shapes:[["a-sphere",{radius:1,color:"#f06292",scale:".5 1 .5",position:"-.6 0 0"}],
+            ["a-sphere",{radius:1,color:"#f06292",scale:".5 1 .5",position:".6 0 0"}],
+            ["a-cylinder",{radius:.1,height:1,color:"#f8bbd0",position:"0 .95 0"}]] },
+  hati:{ nama:"Hati", x:-0.325, y:-0.214, q:"menyaring racun dan membuat empedu",
+    fungsi:"Menyaring racun dari darah, membuat empedu untuk mencerna lemak, dan menyimpan energi.",
+    fakta:"Hati adalah organ dalam terbesar dan bisa tumbuh kembali sebagian setelah rusak.",
+    shapes:[["a-sphere",{radius:1,color:"#8d3a2a",scale:"1.5 .75 .8"}],
+            ["a-sphere",{radius:.2,color:"#7cb342",position:".6 -.65 .3"}]] },
+  jantung:{ nama:"Jantung", x:0.325, y:0.129, q:"memompa darah ke seluruh tubuh",
+    fungsi:"Memompa darah yang membawa oksigen dan nutrisi ke seluruh tubuh.",
+    fakta:"Jantung berdetak sekitar 100.000 kali setiap hari.",
+    pulse:"property: scale; from: 1 1 1; to: 1.15 1.15 1.15; dir: alternate; dur: 450; loop: true; easing: easeInOutSine",
+    shapes:[["a-sphere",{radius:1,color:"#c62828",scale:"1 1.1 .9"}],
+            ["a-sphere",{radius:.75,color:"#d32f2f",position:".55 .25 .1"}],
+            ["a-cylinder",{radius:.17,height:1.1,color:"#3949ab",position:"-.25 1.15 0",rotation:"0 0 10"}],
+            ["a-cylinder",{radius:.17,height:1.1,color:"#e53935",position:".35 1.1 0",rotation:"0 0 -15"}]] },
+  lambung:{ nama:"Lambung", x:0.377, y:-0.070, q:"mencerna makanan",
+    fungsi:"Mengolah makanan dengan asam lambung dan otot hingga menjadi bubur halus.",
+    fakta:"Lambung terus membuat lapisan lendir baru agar tidak tercerna asamnya sendiri.",
+    shapes:[["a-torus",{radius:.6,"radius-tubular":.32,arc:250,color:"#ff8a80",rotation:"0 0 -60"}],
+            ["a-sphere",{radius:.45,color:"#ff8a80",position:"-.45 -.5 0"}],
+            ["a-cylinder",{radius:.12,height:.7,color:"#ffab91",position:"-.45 .85 0"}]] },
+  ginjal:{ nama:"Ginjal", x:0.297, y:-0.238, q:"menyaring darah dan membuat urine",
+    fungsi:"Menyaring darah, membuang limbah lewat urine, dan menjaga keseimbangan cairan.",
+    fakta:"Ginjal ada dua, tetapi orang bisa hidup sehat dengan satu ginjal yang berfungsi baik.",
+    shapes:[["a-sphere",{radius:1,color:"#b71c1c",scale:".45 .75 .4",position:"-.6 0 0"}],
+            ["a-sphere",{radius:1,color:"#b71c1c",scale:".45 .75 .4",position:".6 0 0"}],
+            ["a-cylinder",{radius:.07,height:1.1,color:"#3949ab",rotation:"0 0 90"}]] }
+};
+const IDS = Object.keys(ORG);
+const BASE = 0.09, BIG = 0.14, Z = 0.12;
+
+/* ===== UTILITAS ===== */
+const $ = id => document.getElementById(id);
+function mk(tag, attrs, parent){
+  const e = document.createElement(tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+function show(title, text){ $("title").textContent = title; $("info").textContent = text; }
+
+/* ---- Suara (WebAudio, tanpa file) ---- */
+let sound = true, actx;
+function tone(freq, dur=0.15, type="sine", when=0){
+  if(!sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur);
+  }catch(e){}
+}
+const heartbeat = () => { tone(110,0.12,"sine",0); tone(90,0.14,"sine",0.18); };
+const good = () => { tone(660,0.12); tone(880,0.2,"sine",0.12); };
+const bad  = () => tone(180,0.3,"sawtooth");
+
+/* ===== MEMBANGUN ORGAN 3D =====
+   container (posisi + melayang) > spin (berputar) > beat (denyut) > bentuk */
+const tgt = $("target");
+const box = {};
+IDS.forEach(id=>{
+  const o = ORG[id];
+  const c = mk("a-entity", {
+    position:`${o.x} ${o.y} ${Z}`, scale:`${BASE} ${BASE} ${BASE}`,
+    animation__float:`property: position; to: ${o.x} ${o.y+0.02} ${Z}; dir: alternate; dur: ${1600+Math.floor(Math.random()*800)}; loop: true; easing: easeInOutSine`
+  }, tgt);
+  const sp = mk("a-entity", {animation__spin:"property: rotation; to: 0 360 0; loop: true; dur: 9000; easing: linear"}, c);
+  const b  = mk("a-entity", o.pulse ? {animation__pulse:o.pulse} : {}, sp);
+  o.shapes.forEach(([tag,attrs])=> mk(tag, {...attrs, class:"clickable", "data-organ":id}, b));
+  box[id] = c;
+});
+
+/* ===== STATE & INTERAKSI ===== */
+let selected = null, playing = true;
+const quiz = { on:false, order:[], i:0, score:0, target:null };
+
+function setScale(id, s){ box[id].setAttribute("scale", `${s} ${s} ${s}`); }
+function tapPulse(id){
+  const s = (selected===id) ? BIG : BASE;
+  const c = box[id];
+  c.removeAttribute("animation__tap");
+  c.setAttribute("animation__tap",
+    `property: scale; from: ${s} ${s} ${s}; to: ${s*1.35} ${s*1.35} ${s*1.35}; dir: alternate; dur: 200; loop: 2; easing: easeInOutQuad`);
+}
+function focusOrgan(id){
+  selected = id;
+  IDS.forEach(k=> setScale(k, k===id ? BIG : BASE));
+  if(id){
+    const o = ORG[id];
+    show(o.nama, o.fungsi + " Fakta: " + o.fakta);
+  }
+}
+function showAll(){
+  quiz.on = false; $("bQuiz").classList.remove("on"); $("bQuiz").textContent = "Kuis";
+  focusOrgan(null);
+  show("Organ Tubuh Manusia","Ketuk organ 3D untuk melihat fungsinya, atau tekan Kuis untuk bermain.");
+}
+function cycle(d){
+  if(quiz.on) return;
+  const i = selected ? IDS.indexOf(selected) : (d>0 ? -1 : 0);
+  const id = IDS[(i + d + IDS.length) % IDS.length];
+  focusOrgan(id); tapPulse(id); id==="jantung" ? heartbeat() : tone(500+IDS.indexOf(id)*70);
+}
+
+/* ---- Tap pada organ ---- */
+tgt.addEventListener("click", e=>{
+  const id = e.target && e.target.getAttribute && e.target.getAttribute("data-organ");
+  if(!id) return;
+  tapPulse(id);
+  if(quiz.on) return answer(id);
+  focusOrgan(id);
+  id==="jantung" ? heartbeat() : tone(450+IDS.indexOf(id)*80);
+});
+
+/* ---- Kuis ---- */
+function shuffle(a){ return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]); }
+function startQuiz(){
+  quiz.on = true; quiz.order = shuffle(IDS); quiz.i = 0; quiz.score = 0;
+  $("bQuiz").classList.add("on"); $("bQuiz").textContent = "Hentikan kuis";
+  focusOrgan(null); ask();
+}
+function ask(){
+  quiz.target = quiz.order[quiz.i];
+  show(`Soal ${quiz.i+1} dari ${IDS.length}`, `Ketuk organ yang bertugas ${ORG[quiz.target].q}.`);
+}
+function answer(id){
+  if(id === quiz.target){
+    quiz.score++; good();
+    show("Benar!", ORG[id].nama + ": " + ORG[id].fungsi);
+    quiz.i++;
+    quiz.target = null;
+    setTimeout(()=>{
+      if(!quiz.on) return;
+      if(quiz.i >= IDS.length){
+        show("Kuis selesai", `Skor kamu ${quiz.score} dari ${IDS.length}. Tekan Kuis untuk mengulang.`);
+        quiz.on = false; $("bQuiz").classList.remove("on"); $("bQuiz").textContent = "Kuis";
+      } else ask();
+    }, 2200);
+  } else if(quiz.target){
+    bad();
+    show("Belum tepat", "Coba organ lain. Petunjuk: ketuk organ yang bertugas " + ORG[quiz.target].q + ".");
+  }
+}
+
+/* ---- Tombol ---- */
+$("bPrev").onclick = ()=> cycle(-1);
+$("bNext").onclick = ()=> cycle(1);
+$("bAll").onclick  = showAll;
+$("bQuiz").onclick = ()=> quiz.on ? showAll() : startQuiz();
+$("bPlay").onclick = ()=>{
+  playing = !playing;
+  document.querySelectorAll("[animation__float],[animation__spin],[animation__pulse]").forEach(el=>{
+    ["animation__float","animation__spin","animation__pulse"].forEach(n=>{
+      if(el.hasAttribute(n)) el.setAttribute(n, "enabled", playing);
+    });
+  });
+  $("bPlay").textContent = playing ? "Jeda animasi" : "Lanjutkan animasi";
+};
+$("bSound").onclick = ()=>{
+  sound = !sound; $("bSound").textContent = "Suara: " + (sound ? "hidup" : "mati");
+  tone(480);
+};
+
+/* ---- Status poster ---- */
+tgt.addEventListener("targetFound", ()=>{
+  $("status").textContent = "Poster terdeteksi"; $("status").className = "found"; tone(700,0.12);
+});
+tgt.addEventListener("targetLost", ()=>{
+  $("status").textContent = "Poster belum terdeteksi"; $("status").className = "";
+});
+
+document.addEventListener("gesturestart", e=>e.preventDefault());
+</script>
+</body>
+</html>
