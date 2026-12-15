@@ -3,46 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>AR Scan</title>
+<title>AR Kubus Ceria</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,sans-serif}
-  #status{position:fixed;top:12px;left:12px;z-index:999;padding:6px 14px;border-radius:99px;
-          background:#7a2e2e;color:#fff;font-size:14px}
-  #status.found{background:#2e9d62}
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif}
+  #status{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:999;padding:6px 16px;border-radius:99px;
+          background:#ff5252;color:#fff;font-size:15px;font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+  #status.found{background:#00c853}
+  #snd{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:999;width:48px;height:48px;border-radius:50%;
+       border:0;background:#ffca28;font-size:24px;box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:pointer}
+  #snd:active{transform:translateY(2px)}
+  #snd:focus-visible{outline:3px solid #fff}
+  #panel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:999;
+         display:flex;align-items:center;gap:12px;padding:10px 22px;border-radius:26px;background:#fff;color:#33264d;
+         font-size:22px;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.25);max-width:90vw;pointer-events:none}
+  #emo{font-size:38px}
+  #panel.pop{animation:pop .35s}
+  @keyframes pop{0%{transform:translateX(-50%) scale(.8)}60%{transform:translateX(-50%) scale(1.08)}100%{transform:translateX(-50%) scale(1)}}
+  @media (prefers-reduced-motion:reduce){#panel.pop{animation:none}}
 </style>
 </head>
 <body>
-<div id="status">Arahkan kamera ke poster</div>
+<div id="status">Cari posternya, yuk!</div>
+<button id="snd" aria-label="Suara hidup/mati">🔊</button>
+<div id="panel"><span id="emo">👋</span><span id="txt">Arahkan kamera ke poster</span></div>
 
-<a-scene mindar-image="imageTargetSrc: ./targets.mind;" color-space="sRGB"
-         renderer="colorManagement: true" vr-mode-ui="enabled: false"
-         device-orientation-permission-ui="enabled: false">
-
-  <a-light type="ambient" intensity="1.1"></a-light>
-  <a-light type="directional" intensity="1.3" position="0.5 1 1"></a-light>
-
+<a-scene mindar-image="imageTargetSrc: ./targets.mind;" color-space="sRGB" renderer="colorManagement: true"
+         vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+  <a-light type="ambient" intensity="1.2"></a-light>
+  <a-light type="directional" intensity="1.2" position="0.5 1 1"></a-light>
   <a-camera position="0 0 0" look-controls="enabled: false"
             cursor="fuse: false; rayOrigin: mouse;" raycaster="far: 10000; objects: .clickable"></a-camera>
-
-  <a-entity id="target" mindar-image-target="targetIndex: 0">
-    <a-box id="obj" class="clickable" position="0 0 0.2" scale="0.3 0.3 0.3" color="#e8557a"
-           animation="property: rotation; to: 0 360 0; loop: true; dur: 5000; easing: linear"></a-box>
-  </a-entity>
+  <a-entity id="target" mindar-image-target="targetIndex: 0"></a-entity>
 </a-scene>
 
 <script>
-const t = document.getElementById("target"), s = document.getElementById("status");
-t.addEventListener("targetFound", ()=>{ s.textContent = "Poster terdeteksi"; s.className = "found"; });
-t.addEventListener("targetLost",  ()=>{ s.textContent = "Arahkan kamera ke poster"; s.className = ""; });
+/* ---------- DATA KUBUS: huruf, kata, emoji, warna, posisi di atas poster ---------- */
+const CUBES = [
+  {l:"A",w:"Apel",  e:"🍎",c:"#ff5252",x:-.15, y:-.10},
+  {l:"B",w:"Bola",  e:"⚽",c:"#2979ff",x:0,    y:-.10},
+  {l:"K",w:"Kucing",e:"🐱",c:"#ffb300",x:.15,  y:-.10},
+  {l:"S",w:"Sapi",  e:"🐮",c:"#00c853",x:-.075,y:.05},
+  {l:"M",w:"Mobil", e:"🚗",c:"#ab47bc",x:.075, y:.05},
+  {l:"I",w:"Ikan",  e:"🐟",c:"#ff7043",x:0,    y:.20}
+];
+const S = 0.13, Z = 0.1;
+const NOTES = [262,294,330,349,392,440];   // do re mi fa sol la
 
-const colors = ["#e8557a","#1e88e5","#43a047","#fb8c00","#8e24aa"];
-let i = 0;
-document.getElementById("obj").addEventListener("click", ()=>{
-  i = (i + 1) % colors.length;
-  document.getElementById("obj").setAttribute("color", colors[i]);
+const $ = id => document.getElementById(id);
+const mk = (tag, a, p) => { const e = document.createElement(tag); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+const tgt = $("target");
+
+/* ---------- Panggung bulat + cincin di belakang kubus ---------- */
+mk("a-circle",{position:`0 0.05 0.02`,radius:.34,color:"#ffffff",opacity:.28},tgt);
+mk("a-torus",{position:"0 0.05 0.03",radius:.34,"radius-tubular":.008,color:"#ffca28","segments-tubular":48,
+  animation:"property: rotation; to: 0 0 360; loop: true; dur: 12000; easing: linear"},tgt);
+
+/* ---------- Konfeti melayang ---------- */
+const CONF = ["#ff5252","#2979ff","#ffca28","#00c853","#ab47bc","#ff7043"];
+for(let i=0;i<14;i++){
+  const x = (Math.random()-.5)*.9, y = (Math.random()-.5)*.9, z = .15+Math.random()*.3;
+  const shape = i%2 ? "a-octahedron" : "a-sphere";
+  mk(shape,{radius:.015+Math.random()*.012,color:CONF[i%CONF.length],position:`${x} ${y} ${z}`,
+    animation__f:`property: position; to: ${x} ${y+.05+Math.random()*.05} ${z}; dir: alternate; loop: true; dur: ${1200+Math.random()*1200|0}; easing: easeInOutSine`,
+    animation__r:`property: rotation; to: 360 360 0; loop: true; dur: ${3000+Math.random()*3000|0}; easing: linear`},tgt);
+}
+
+/* ---------- Membangun kubus mainan ---------- */
+const sides = [["0 0 .51","0 0 0"],["0 0 -.51","0 180 0"],[".51 0 0","0 90 0"],["-.51 0 0","0 -90 0"]];
+const studs = [[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]];
+const boxes = [];
+CUBES.forEach((d,i)=>{
+  const root = mk("a-entity",{position:`${d.x} ${d.y} ${Z}`,scale:`${S} ${S} ${S}`,
+    animation__float:`property: position; to: ${d.x} ${d.y+.015} ${Z}; dir: alternate; loop: true; dur: ${1400+i*200}; easing: easeInOutSine`},tgt);
+  const wob = mk("a-entity",{rotation:"0 -18 0",
+    animation__wob:`property: rotation; to: 0 18 0; dir: alternate; loop: true; dur: ${2600+i*300}; easing: easeInOutSine`},root);
+  const hop = mk("a-entity",{},wob);
+  mk("a-box",{width:1,height:1,depth:1,color:d.c,class:"clickable","data-i":i},hop);
+  studs.forEach(([sx,sz])=> mk("a-cylinder",{radius:.17,height:.14,color:d.c,position:`${sx} .55 ${sz}`,class:"clickable","data-i":i},hop));
+  sides.forEach(([p,r])=> mk("a-text",{value:d.l,align:"center",anchor:"center",baseline:"center",width:2.2,"wrap-count":3,
+    color:"#ffffff",position:p,rotation:r},hop));
+  boxes.push({root,hop});
 });
+
+/* ---------- Suara & ucapan ---------- */
+let sound = true, actx;
+function note(f, dur=.25){
+  if(!sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = "triangle"; o.frequency.value = f;
+    g.gain.setValueAtTime(.3,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur);
+  }catch(e){}
+}
+function say(text){
+  if(!sound || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = "id-ID"; u.rate = .9; u.pitch = 1.3;
+  speechSynthesis.speak(u);
+}
+function panel(emo, txt){
+  $("emo").textContent = emo; $("txt").textContent = txt;
+  const p = $("panel"); p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop");
+}
+
+/* ---------- Ketuk kubus: melompat, berputar, bunyi, ucapkan ---------- */
+tgt.addEventListener("click", e=>{
+  const i = e.target.getAttribute && e.target.getAttribute("data-i");
+  if(i === null || i === undefined) return;
+  const d = CUBES[i], h = boxes[i].hop;
+  h.removeAttribute("animation__hop"); h.removeAttribute("animation__spin");
+  h.setAttribute("animation__hop","property: position; from: 0 0 0; to: 0 .8 0; dir: alternate; dur: 260; loop: 2; easing: easeOutQuad");
+  h.setAttribute("animation__spin","property: rotation; from: 0 0 0; to: 0 360 0; dur: 700; easing: easeInOutQuad");
+  note(NOTES[i]);
+  panel(d.e, `${d.l} untuk ${d.w}`);
+  say(`${d.l} untuk ${d.w}`);
+});
+
+/* ---------- Poster ditemukan: kubus muncul satu per satu ---------- */
+tgt.addEventListener("targetFound", ()=>{
+  $("status").textContent = "Ketemu! 🎉"; $("status").className = "found";
+  panel("👆","Ketuk kubus warna-warni!");
+  boxes.forEach((b,i)=>{
+    b.root.setAttribute("scale","0.001 0.001 0.001");
+    b.root.removeAttribute("animation__pop");
+    b.root.setAttribute("animation__pop",`property: scale; from: .001 .001 .001; to: ${S} ${S} ${S}; dur: 800; delay: ${i*140}; easing: easeOutElastic`);
+    setTimeout(()=>note(NOTES[i],.15), i*140);
+  });
+});
+tgt.addEventListener("targetLost", ()=>{
+  $("status").textContent = "Cari posternya, yuk!"; $("status").className = "";
+  panel("👋","Arahkan kamera ke poster");
+});
+
+$("snd").onclick = ()=>{
+  sound = !sound; $("snd").textContent = sound ? "🔊" : "🔇";
+  if(!sound && window.speechSynthesis) speechSynthesis.cancel(); else note(523);
+};
+document.addEventListener("gesturestart", e=>e.preventDefault());
 </script>
 </body>
 </html>
