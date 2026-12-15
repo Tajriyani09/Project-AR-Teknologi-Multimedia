@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>AR Kubus Ceria</title>
+<title>AR Kubus Ceria (GLB)</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
@@ -33,7 +33,7 @@
 
 <a-scene mindar-image="imageTargetSrc: ./targets.mind;" color-space="sRGB" renderer="colorManagement: true; alpha: true"
          vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
-  <a-light type="ambient" intensity="1.2"></a-light>
+  <a-light type="ambient" intensity="1.3"></a-light>
   <a-light type="directional" intensity="1.2" position="0.5 1 1"></a-light>
   <a-camera position="0 0 0" look-controls="enabled: false"
             cursor="fuse: false; rayOrigin: mouse;" raycaster="far: 10000; objects: .clickable"></a-camera>
@@ -41,51 +41,49 @@
 </a-scene>
 
 <script>
-/* ---------- DATA KUBUS: huruf, kata, emoji, warna, posisi di atas poster ---------- */
+/* ============================================================
+   ASET 3D (.glb) ada di folder models/ :
+     models/block_A.glb ... block_I.glb   -> balok huruf
+     models/star_yellow|pink|blue.glb     -> bintang hiasan
+   Ganti dengan model sendiri dengan mengubah nama file di bawah.
+   ============================================================ */
 const CUBES = [
-  {l:"A",w:"Apel",  e:"🍎",c:"#ff5252",x:-.15, y:-.10},
-  {l:"B",w:"Bola",  e:"⚽",c:"#2979ff",x:0,    y:-.10},
-  {l:"K",w:"Kucing",e:"🐱",c:"#ffb300",x:.15,  y:-.10},
-  {l:"S",w:"Sapi",  e:"🐮",c:"#00c853",x:-.075,y:.05},
-  {l:"M",w:"Mobil", e:"🚗",c:"#ab47bc",x:.075, y:.05},
-  {l:"I",w:"Ikan",  e:"🐟",c:"#ff7043",x:0,    y:.20}
+  {l:"A",w:"Apel",  e:"🍎",file:"models/block_A.glb",x:-.15, y:-.10},
+  {l:"B",w:"Bola",  e:"⚽",file:"models/block_B.glb",x:0,    y:-.10},
+  {l:"K",w:"Kucing",e:"🐱",file:"models/block_K.glb",x:.15,  y:-.10},
+  {l:"S",w:"Sapi",  e:"🐮",file:"models/block_S.glb",x:-.075,y:.05},
+  {l:"M",w:"Mobil", e:"🚗",file:"models/block_M.glb",x:.075, y:.05},
+  {l:"I",w:"Ikan",  e:"🐟",file:"models/block_I.glb",x:0,    y:.20}
 ];
-const S = 0.13, Z = 0.1;
-const NOTES = [262,294,330,349,392,440];   // do re mi fa sol la
+const STARS = ["models/star_yellow.glb","models/star_pink.glb","models/star_blue.glb"];
+const S = 0.13, Z = 0.1;                       // ukuran balok dan tinggi di atas poster
+const NOTES = [262,294,330,349,392,440];       // do re mi fa sol la
 
 const $ = id => document.getElementById(id);
 const mk = (tag, a, p) => { const e = document.createElement(tag); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
 const tgt = $("target");
 
-/* ---------- Panggung bulat + cincin di belakang kubus ---------- */
-mk("a-circle",{position:`0 0.05 0.02`,radius:.34,color:"#ffffff",opacity:.28},tgt);
+/* ---------- Panggung bulat + cincin ---------- */
+mk("a-circle",{position:"0 0.05 0.02",radius:.34,color:"#ffffff",opacity:.28},tgt);
 mk("a-torus",{position:"0 0.05 0.03",radius:.34,"radius-tubular":.008,color:"#ffca28","segments-tubular":48,
   animation:"property: rotation; to: 0 0 360; loop: true; dur: 12000; easing: linear"},tgt);
 
-/* ---------- Konfeti melayang ---------- */
-const CONF = ["#ff5252","#2979ff","#ffca28","#00c853","#ab47bc","#ff7043"];
-for(let i=0;i<14;i++){
-  const x = (Math.random()-.5)*.9, y = (Math.random()-.5)*.9, z = .15+Math.random()*.3;
-  const shape = i%2 ? "a-octahedron" : "a-sphere";
-  mk(shape,{radius:.015+Math.random()*.012,color:CONF[i%CONF.length],position:`${x} ${y} ${z}`,
+/* ---------- Bintang melayang (model .glb) ---------- */
+for(let i=0;i<9;i++){
+  const x = (Math.random()-.5)*.9, y = (Math.random()-.5)*.9, z = .15+Math.random()*.3, s = .025+Math.random()*.02;
+  mk("a-entity",{"gltf-model":`url(${STARS[i%3]})`,position:`${x} ${y} ${z}`,scale:`${s} ${s} ${s}`,
     animation__f:`property: position; to: ${x} ${y+.05+Math.random()*.05} ${z}; dir: alternate; loop: true; dur: ${1200+Math.random()*1200|0}; easing: easeInOutSine`,
-    animation__r:`property: rotation; to: 360 360 0; loop: true; dur: ${3000+Math.random()*3000|0}; easing: linear`},tgt);
+    animation__r:`property: rotation; to: 0 360 0; loop: true; dur: ${2500+Math.random()*2500|0}; easing: linear`},tgt);
 }
 
-/* ---------- Membangun kubus mainan ---------- */
-const sides = [["0 0 .51","0 0 0"],["0 0 -.51","0 180 0"],[".51 0 0","0 90 0"],["-.51 0 0","0 -90 0"]];
-const studs = [[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]];
+/* ---------- Balok huruf (model .glb) ---------- */
 const boxes = [];
 CUBES.forEach((d,i)=>{
   const root = mk("a-entity",{position:`${d.x} ${d.y} ${Z}`,scale:`${S} ${S} ${S}`,
     animation__float:`property: position; to: ${d.x} ${d.y+.015} ${Z}; dir: alternate; loop: true; dur: ${1400+i*200}; easing: easeInOutSine`},tgt);
   const wob = mk("a-entity",{rotation:"0 -18 0",
     animation__wob:`property: rotation; to: 0 18 0; dir: alternate; loop: true; dur: ${2600+i*300}; easing: easeInOutSine`},root);
-  const hop = mk("a-entity",{},wob);
-  mk("a-box",{width:1,height:1,depth:1,color:d.c,class:"clickable","data-i":i},hop);
-  studs.forEach(([sx,sz])=> mk("a-cylinder",{radius:.17,height:.14,color:d.c,position:`${sx} .55 ${sz}`,class:"clickable","data-i":i},hop));
-  sides.forEach(([p,r])=> mk("a-text",{value:d.l,align:"center",anchor:"center",baseline:"center",width:2.2,"wrap-count":3,
-    color:"#ffffff",position:p,rotation:r},hop));
+  const hop = mk("a-entity",{"gltf-model":`url(${d.file})`,class:"clickable","data-i":i},wob);
   boxes.push({root,hop});
 });
 
@@ -112,7 +110,7 @@ function panel(emo, txt){
   const p = $("panel"); p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop");
 }
 
-/* ---------- Ketuk kubus: melompat, berputar, bunyi, ucapkan ---------- */
+/* ---------- Ketuk balok: melompat, berputar, bunyi, ucapkan ---------- */
 tgt.addEventListener("click", e=>{
   const i = e.target.getAttribute && e.target.getAttribute("data-i");
   if(i === null || i === undefined) return;
@@ -125,7 +123,7 @@ tgt.addEventListener("click", e=>{
   say(`${d.l} untuk ${d.w}`);
 });
 
-/* ---------- Poster ditemukan: kubus muncul satu per satu ---------- */
+/* ---------- Poster ditemukan / hilang ---------- */
 tgt.addEventListener("targetFound", ()=>{
   $("status").textContent = "Ketemu! 🎉"; $("status").className = "found";
   panel("👆","Ketuk kubus warna-warni!");
