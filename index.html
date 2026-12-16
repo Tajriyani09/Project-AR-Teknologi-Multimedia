@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>AR Bangun Datar (GLB)</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
@@ -21,6 +23,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent !important
   color:#fff;font-size:13px;font-weight:600;transition:opacity .3s
 }
 #hint.hide{opacity:0;pointer-events:none}
+#versi{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:999;padding:4px 10px;border-radius:10px;background:#1d2433;color:#fff;font-size:12px;font-weight:600}
 #rumus{
   position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));
   transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:1000;
@@ -44,6 +47,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent !important
 </head>
 <body>
 
+<div id="versi">Versi 2 · bangun datar saja</div>
 <div id="status">Arahkan kamera ke marker</div>
 <div id="hint">Ketuk bangun datar untuk melihat rumus</div>
 
@@ -61,14 +65,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent !important
   vr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false">
 
   <a-assets>
-    <a-asset-item id="mPersegi"       src="./persegi.glb"></a-asset-item>
-    <a-asset-item id="mPersegiPanjang" src="./persegi_panjang.glb"></a-asset-item>
-    <a-asset-item id="mSegitiga"      src="./segitiga.glb"></a-asset-item>
-    <a-asset-item id="mLingkaran"     src="./lingkaran.glb"></a-asset-item>
-    <a-asset-item id="mJajarGenjang"  src="./jajar_genjang.glb"></a-asset-item>
-    <a-asset-item id="mTrapesium"     src="./trapesium.glb"></a-asset-item>
-    <a-asset-item id="mBelahKetupat"  src="./belah_ketupat.glb"></a-asset-item>
-    <a-asset-item id="mLayangLayang"  src="./layang_layang.glb"></a-asset-item>
+    <a-asset-item id="mPersegi"       src="./persegi.glb?v=2"></a-asset-item>
+    <a-asset-item id="mPersegiPanjang" src="./persegi_panjang.glb?v=2"></a-asset-item>
+    <a-asset-item id="mSegitiga"      src="./segitiga.glb?v=2"></a-asset-item>
+    <a-asset-item id="mLingkaran"     src="./lingkaran.glb?v=2"></a-asset-item>
+    <a-asset-item id="mJajarGenjang"  src="./jajar_genjang.glb?v=2"></a-asset-item>
+    <a-asset-item id="mTrapesium"     src="./trapesium.glb?v=2"></a-asset-item>
+    <a-asset-item id="mBelahKetupat"  src="./belah_ketupat.glb?v=2"></a-asset-item>
+    <a-asset-item id="mLayangLayang"  src="./layang_layang.glb?v=2"></a-asset-item>
   </a-assets>
 
   <!-- Kamera + raycaster supaya ketukan terdeteksi pada objek .clickable -->
