@@ -17,13 +17,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent !important
   font-size:15px;font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.25)
 }
 #status.found{background:#00c853}
+#versi{
+  position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:999;
+  padding:4px 10px;border-radius:10px;background:#1d2433;color:#fff;font-size:12px;font-weight:600
+}
 #hint{
   position:fixed;top:calc(56px + env(safe-area-inset-top,0px));left:12px;z-index:999;
   max-width:70%;padding:6px 12px;border-radius:12px;background:rgba(0,0,0,.55);
   color:#fff;font-size:13px;font-weight:600;transition:opacity .3s
 }
 #hint.hide{opacity:0;pointer-events:none}
-#versi{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:999;padding:4px 10px;border-radius:10px;background:#1d2433;color:#fff;font-size:12px;font-weight:600}
 #rumus{
   position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));
   transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:1000;
@@ -47,7 +50,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent !important
 </head>
 <body>
 
-<div id="versi">Versi 2 · bangun datar saja</div>
+<div id="versi">Versi 3 · bangun datar saja</div>
 <div id="status">Arahkan kamera ke marker</div>
 <div id="hint">Ketuk bangun datar untuk melihat rumus</div>
 
@@ -64,21 +67,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent !important
   embedded color-space="sRGB" renderer="colorManagement:true; alpha:true"
   vr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false">
 
-  <a-assets>
-    <a-asset-item id="mPersegi"       src="./persegi.glb?v=2"></a-asset-item>
-    <a-asset-item id="mPersegiPanjang" src="./persegi_panjang.glb?v=2"></a-asset-item>
-    <a-asset-item id="mSegitiga"      src="./segitiga.glb?v=2"></a-asset-item>
-    <a-asset-item id="mLingkaran"     src="./lingkaran.glb?v=2"></a-asset-item>
-    <a-asset-item id="mJajarGenjang"  src="./jajar_genjang.glb?v=2"></a-asset-item>
-    <a-asset-item id="mTrapesium"     src="./trapesium.glb?v=2"></a-asset-item>
-    <a-asset-item id="mBelahKetupat"  src="./belah_ketupat.glb?v=2"></a-asset-item>
-    <a-asset-item id="mLayangLayang"  src="./layang_layang.glb?v=2"></a-asset-item>
-  </a-assets>
-
-  <!-- Kamera + raycaster supaya ketukan terdeteksi pada objek .clickable -->
-  <a-camera position="0 0 0" look-controls="enabled:false" wasd-controls="enabled:false"
-            cursor="rayOrigin: mouse; fuse: false"
-            raycaster="objects: .clickable; recursive: true"></a-camera>
+  <a-camera position="0 0 0" look-controls="enabled:false" wasd-controls="enabled:false"></a-camera>
 
   <a-light type="ambient" intensity="0.9"></a-light>
   <a-light type="directional" position="0.5 1 1" intensity="0.8"></a-light>
@@ -88,37 +77,37 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent !important
 
     <!-- Baris atas -->
     <a-entity position="-0.48 0.22 0.02">
-      <a-gltf-model src="#mPersegi" class="clickable" klik-rumus="bentuk: persegi"></a-gltf-model>
+      <a-gltf-model src="./persegi.glb?v=3" class="clickable" data-bentuk="persegi"></a-gltf-model>
       <a-text value="Persegi" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
     <a-entity position="-0.16 0.22 0.02">
-      <a-gltf-model src="#mPersegiPanjang" class="clickable" klik-rumus="bentuk: persegipanjang"></a-gltf-model>
+      <a-gltf-model src="./persegi_panjang.glb?v=3" class="clickable" data-bentuk="persegipanjang"></a-gltf-model>
       <a-text value="Persegi Panjang" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
     <a-entity position="0.16 0.22 0.02">
-      <a-gltf-model src="#mSegitiga" class="clickable" klik-rumus="bentuk: segitiga"></a-gltf-model>
+      <a-gltf-model src="./segitiga.glb?v=3" class="clickable" data-bentuk="segitiga"></a-gltf-model>
       <a-text value="Segitiga" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
     <a-entity position="0.48 0.22 0.02">
-      <a-gltf-model src="#mLingkaran" class="clickable" klik-rumus="bentuk: lingkaran"></a-gltf-model>
+      <a-gltf-model src="./lingkaran.glb?v=3" class="clickable" data-bentuk="lingkaran"></a-gltf-model>
       <a-text value="Lingkaran" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
 
     <!-- Baris bawah -->
     <a-entity position="-0.48 -0.22 0.02">
-      <a-gltf-model src="#mJajarGenjang" class="clickable" klik-rumus="bentuk: jajargenjang"></a-gltf-model>
+      <a-gltf-model src="./jajar_genjang.glb?v=3" class="clickable" data-bentuk="jajargenjang"></a-gltf-model>
       <a-text value="Jajar Genjang" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
     <a-entity position="-0.16 -0.22 0.02">
-      <a-gltf-model src="#mTrapesium" class="clickable" klik-rumus="bentuk: trapesium"></a-gltf-model>
+      <a-gltf-model src="./trapesium.glb?v=3" class="clickable" data-bentuk="trapesium"></a-gltf-model>
       <a-text value="Trapesium" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
     <a-entity position="0.16 -0.22 0.02">
-      <a-gltf-model src="#mBelahKetupat" class="clickable" klik-rumus="bentuk: belahketupat"></a-gltf-model>
+      <a-gltf-model src="./belah_ketupat.glb?v=3" class="clickable" data-bentuk="belahketupat"></a-gltf-model>
       <a-text value="Belah Ketupat" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
     <a-entity position="0.48 -0.22 0.02">
-      <a-gltf-model src="#mLayangLayang" class="clickable" klik-rumus="bentuk: layanglayang"></a-gltf-model>
+      <a-gltf-model src="./layang_layang.glb?v=3" class="clickable" data-bentuk="layanglayang"></a-gltf-model>
       <a-text value="Layang-layang" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
 
@@ -146,6 +135,33 @@ const RUMUS = {
                    svg:'<polygon points="50,8 80,38 50,92 20,38"/>'}
 };
 
+/* ===== Bentuk cadangan (dipakai otomatis bila file GLB gagal dimuat) ===== */
+const TITIK = {
+  persegi:        [[-0.12,-0.12],[0.12,-0.12],[0.12,0.12],[-0.12,0.12]],
+  persegipanjang: [[-0.14,-0.08],[0.14,-0.08],[0.14,0.08],[-0.14,0.08]],
+  segitiga:       [[-0.13,-0.11],[0.13,-0.11],[0,0.13]],
+  jajargenjang:   [[-0.14,-0.1],[0.08,-0.1],[0.14,0.1],[-0.08,0.1]],
+  trapesium:      [[-0.14,-0.1],[0.14,-0.1],[0.08,0.1],[-0.08,0.1]],
+  belahketupat:   [[0,0.14],[0.12,0],[0,-0.14],[-0.12,0]],
+  layanglayang:   [[0,0.15],[0.1,0.04],[0,-0.14],[-0.1,0.04]]
+};
+
+function bentukCadangan(el, kunci) {
+  const shape = new THREE.Shape();
+  if (kunci === "lingkaran") {
+    shape.absarc(0, 0, 0.125, 0, Math.PI * 2, false);
+  } else {
+    const p = TITIK[kunci];
+    shape.moveTo(p[0][0], p[0][1]);
+    for (let i = 1; i < p.length; i++) shape.lineTo(p[i][0], p[i][1]);
+    shape.closePath();
+  }
+  const geo = new THREE.ExtrudeGeometry(shape, {depth: 0.04, bevelEnabled: false});
+  geo.translate(0, 0, -0.02);
+  const mat = new THREE.MeshStandardMaterial({color: RUMUS[kunci].warna, roughness: 0.5});
+  el.setObject3D("mesh", new THREE.Mesh(geo, mat));
+}
+
 /* ===== Panel rumus ===== */
 const panel = document.getElementById("rumus");
 const hint  = document.getElementById("hint");
@@ -165,21 +181,60 @@ function tampilkanRumus(kunci) {
 function sembunyikanRumus(){ panel.classList.remove("show"); }
 document.getElementById("tutup").addEventListener("click", sembunyikanRumus);
 
-/* ===== Komponen: ketuk bangun -> tampilkan rumus ===== */
-AFRAME.registerComponent("klik-rumus", {
-  schema: { bentuk: {type:"string"} },
-  init: function () {
-    const el = this.el, data = this.data;
-    el.addEventListener("click", function () {
-      tampilkanRumus(data.bentuk);
-      const s = el.object3D.scale;
-      const asli  = s.x + " " + s.y + " " + s.z;
-      const besar = (s.x * 1.3) + " " + (s.y * 1.3) + " " + (s.z * 1.3);
-      el.removeAttribute("animation__pop");
-      el.setAttribute("animation__pop",
-        "property: scale; from: " + besar + "; to: " + asli + "; dur: 250; easing: easeOutBack");
-    });
+/* ===== Deteksi ketukan (raycaster buatan sendiri, andal di MindAR) ===== */
+function cariEntitas(obj) {
+  while (obj) {
+    if (obj.el && obj.el.classList && obj.el.classList.contains("clickable")) return obj.el;
+    obj = obj.parent;
   }
+  return null;
+}
+function terlihat(obj) {
+  while (obj) { if (obj.visible === false) return false; obj = obj.parent; }
+  return true;
+}
+function pilih(el) {
+  tampilkanRumus(el.dataset.bentuk);
+  const s = el.object3D.scale;
+  const asli  = s.x + " " + s.y + " " + s.z;
+  const besar = (s.x * 1.3) + " " + (s.y * 1.3) + " " + (s.z * 1.3);
+  el.removeAttribute("animation__pop");
+  el.setAttribute("animation__pop",
+    "property: scale; from: " + besar + "; to: " + asli + "; dur: 250; easing: easeOutBack");
+}
+
+document.addEventListener("click", function (ev) {
+  if (ev.target.closest && ev.target.closest("#rumus")) return;
+  const sceneEl = document.querySelector("a-scene");
+  if (!sceneEl || !sceneEl.camera || !sceneEl.canvas) return;
+
+  const rect = sceneEl.canvas.getBoundingClientRect();
+  const x =  ((ev.clientX - rect.left) / rect.width)  * 2 - 1;
+  const y = -((ev.clientY - rect.top)  / rect.height) * 2 + 1;
+
+  const rc = new THREE.Raycaster();
+  rc.setFromCamera(new THREE.Vector2(x, y), sceneEl.camera);
+
+  const objs = [];
+  document.querySelectorAll(".clickable").forEach(function (el) {
+    if (el.object3D) objs.push(el.object3D);
+  });
+  const hits = rc.intersectObjects(objs, true);
+  for (let i = 0; i < hits.length; i++) {
+    if (!terlihat(hits[i].object)) continue;
+    const el = cariEntitas(hits[i].object);
+    if (el) { pilih(el); break; }
+  }
+});
+
+/* ===== Bila ada GLB gagal dimuat: tampilkan pesan + pakai bentuk cadangan ===== */
+document.querySelectorAll(".clickable").forEach(function (el) {
+  el.addEventListener("model-error", function () {
+    const src = (el.getAttribute("src") || "").split("?")[0];
+    hint.textContent = "File " + src + " gagal dimuat, memakai bentuk cadangan";
+    hint.classList.remove("hide");
+    bentukCadangan(el, el.dataset.bentuk);
+  });
 });
 
 /* ===== Status marker ===== */
