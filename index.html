@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>AR Bangun Datar</title>
+<title>AR Bangun Datar (GLB)</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
@@ -61,81 +61,62 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent !important
   vr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false">
 
   <a-assets>
-    <a-asset-item id="mA" src="./block_A.glb"></a-asset-item>
-    <a-asset-item id="mB" src="./block_B.glb"></a-asset-item>
-    <a-asset-item id="mI" src="./block_I.glb"></a-asset-item>
-    <a-asset-item id="mK" src="./block_K.glb"></a-asset-item>
-    <a-asset-item id="mM" src="./block_M.glb"></a-asset-item>
-    <a-asset-item id="mS" src="./block_S.glb"></a-asset-item>
-    <a-asset-item id="starBlue" src="./star_blue.glb"></a-asset-item>
-    <a-asset-item id="starPink" src="./star_pink.glb"></a-asset-item>
-    <a-asset-item id="starYellow" src="./star_yellow.glb"></a-asset-item>
+    <a-asset-item id="mPersegi"       src="./persegi.glb"></a-asset-item>
+    <a-asset-item id="mPersegiPanjang" src="./persegi_panjang.glb"></a-asset-item>
+    <a-asset-item id="mSegitiga"      src="./segitiga.glb"></a-asset-item>
+    <a-asset-item id="mLingkaran"     src="./lingkaran.glb"></a-asset-item>
+    <a-asset-item id="mJajarGenjang"  src="./jajar_genjang.glb"></a-asset-item>
+    <a-asset-item id="mTrapesium"     src="./trapesium.glb"></a-asset-item>
+    <a-asset-item id="mBelahKetupat"  src="./belah_ketupat.glb"></a-asset-item>
+    <a-asset-item id="mLayangLayang"  src="./layang_layang.glb"></a-asset-item>
   </a-assets>
 
+  <!-- Kamera + raycaster supaya ketukan terdeteksi pada objek .clickable -->
   <a-camera position="0 0 0" look-controls="enabled:false" wasd-controls="enabled:false"
             cursor="rayOrigin: mouse; fuse: false"
             raycaster="objects: .clickable; recursive: true"></a-camera>
+
+  <a-light type="ambient" intensity="0.9"></a-light>
+  <a-light type="directional" position="0.5 1 1" intensity="0.8"></a-light>
 
   <!-- Satu marker (targetIndex 0) menampilkan semua bangun datar -->
   <a-entity mindar-image-target="targetIndex: 0" id="target0">
 
     <!-- Baris atas -->
     <a-entity position="-0.48 0.22 0.02">
-      <a-entity class="clickable" bangun="tipe: persegi; warna: #e53935" klik-rumus="bentuk: persegi"></a-entity>
+      <a-gltf-model src="#mPersegi" class="clickable" klik-rumus="bentuk: persegi"></a-gltf-model>
       <a-text value="Persegi" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
     <a-entity position="-0.16 0.22 0.02">
-      <a-entity class="clickable" bangun="tipe: persegipanjang; warna: #1e88e5" klik-rumus="bentuk: persegipanjang"></a-entity>
+      <a-gltf-model src="#mPersegiPanjang" class="clickable" klik-rumus="bentuk: persegipanjang"></a-gltf-model>
       <a-text value="Persegi Panjang" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
     <a-entity position="0.16 0.22 0.02">
-      <a-entity class="clickable" bangun="tipe: segitiga; warna: #43a047" klik-rumus="bentuk: segitiga"></a-entity>
+      <a-gltf-model src="#mSegitiga" class="clickable" klik-rumus="bentuk: segitiga"></a-gltf-model>
       <a-text value="Segitiga" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
     <a-entity position="0.48 0.22 0.02">
-      <a-entity class="clickable" bangun="tipe: lingkaran; warna: #fb8c00" klik-rumus="bentuk: lingkaran"></a-entity>
+      <a-gltf-model src="#mLingkaran" class="clickable" klik-rumus="bentuk: lingkaran"></a-gltf-model>
       <a-text value="Lingkaran" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
 
     <!-- Baris bawah -->
     <a-entity position="-0.48 -0.22 0.02">
-      <a-entity class="clickable" bangun="tipe: jajargenjang; warna: #8e24aa" klik-rumus="bentuk: jajargenjang"></a-entity>
+      <a-gltf-model src="#mJajarGenjang" class="clickable" klik-rumus="bentuk: jajargenjang"></a-gltf-model>
       <a-text value="Jajar Genjang" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
     <a-entity position="-0.16 -0.22 0.02">
-      <a-entity class="clickable" bangun="tipe: trapesium; warna: #00acc1" klik-rumus="bentuk: trapesium"></a-entity>
+      <a-gltf-model src="#mTrapesium" class="clickable" klik-rumus="bentuk: trapesium"></a-gltf-model>
       <a-text value="Trapesium" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
     <a-entity position="0.16 -0.22 0.02">
-      <a-entity class="clickable" bangun="tipe: belahketupat; warna: #d81b60" klik-rumus="bentuk: belahketupat"></a-entity>
+      <a-gltf-model src="#mBelahKetupat" class="clickable" klik-rumus="bentuk: belahketupat"></a-gltf-model>
       <a-text value="Belah Ketupat" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
     <a-entity position="0.48 -0.22 0.02">
-      <a-entity class="clickable" bangun="tipe: layanglayang; warna: #6d4c41" klik-rumus="bentuk: layanglayang"></a-entity>
+      <a-gltf-model src="#mLayangLayang" class="clickable" klik-rumus="bentuk: layanglayang"></a-gltf-model>
       <a-text value="Layang-layang" align="center" color="#fff" width="0.7" position="0 -0.2 0"></a-text>
     </a-entity>
-
-    <!-- Balok GLB (bisa diklik, menampilkan rumus) -->
-    <a-gltf-model src="#mA" class="clickable" klik-rumus="bentuk: persegi"
-                  position="-0.5 -0.62 0.05" scale="0.15 0.15 0.15"></a-gltf-model>
-    <a-gltf-model src="#mB" class="clickable" klik-rumus="bentuk: persegipanjang"
-                  position="-0.3 -0.62 0.05" scale="0.15 0.15 0.15"></a-gltf-model>
-    <a-gltf-model src="#mI" class="clickable" klik-rumus="bentuk: segitiga"
-                  position="-0.1 -0.62 0.05" scale="0.15 0.15 0.15"></a-gltf-model>
-    <a-gltf-model src="#mK" class="clickable" klik-rumus="bentuk: lingkaran"
-                  position="0.1 -0.62 0.05" scale="0.15 0.15 0.15"></a-gltf-model>
-    <a-gltf-model src="#mM" class="clickable" klik-rumus="bentuk: jajargenjang"
-                  position="0.3 -0.62 0.05" scale="0.15 0.15 0.15"></a-gltf-model>
-    <a-gltf-model src="#mS" class="clickable" klik-rumus="bentuk: trapesium"
-                  position="0.5 -0.62 0.05" scale="0.15 0.15 0.15"></a-gltf-model>
-
-    <!-- Bintang GLB (hiasan, berputar pelan) -->
-    <a-gltf-model src="#starBlue" position="-0.3 0.62 0.05" scale="0.15 0.15 0.15"
-                  animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"></a-gltf-model>
-    <a-gltf-model src="#starPink" position="0 0.62 0.05" scale="0.15 0.15 0.15"
-                  animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"></a-gltf-model>
-    <a-gltf-model src="#starYellow" position="0.3 0.62 0.05" scale="0.15 0.15 0.15"
-                  animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"></a-gltf-model>
 
   </a-entity>
 </a-scene>
@@ -161,36 +142,6 @@ const RUMUS = {
                    svg:'<polygon points="50,8 80,38 50,92 20,38"/>'}
 };
 
-/* ===== Titik-titik tiap bangun (satuan A-Frame) ===== */
-const TITIK = {
-  persegi:        [[-0.12,-0.12],[0.12,-0.12],[0.12,0.12],[-0.12,0.12]],
-  persegipanjang: [[-0.14,-0.08],[0.14,-0.08],[0.14,0.08],[-0.14,0.08]],
-  segitiga:       [[-0.13,-0.11],[0.13,-0.11],[0,0.13]],
-  jajargenjang:   [[-0.14,-0.1],[0.08,-0.1],[0.14,0.1],[-0.08,0.1]],
-  trapesium:      [[-0.14,-0.1],[0.14,-0.1],[0.08,0.1],[-0.08,0.1]],
-  belahketupat:   [[0,0.14],[0.12,0],[0,-0.14],[-0.12,0]],
-  layanglayang:   [[0,0.15],[0.1,0.04],[0,-0.14],[-0.1,0.04]]
-};
-
-/* ===== Komponen: membuat bangun datar 3D tipis ===== */
-AFRAME.registerComponent("bangun", {
-  schema: { tipe: {type:"string"}, warna: {type:"color", default:"#e53935"} },
-  init: function () {
-    const shape = new THREE.Shape();
-    if (this.data.tipe === "lingkaran") {
-      shape.absarc(0, 0, 0.125, 0, Math.PI * 2, false);
-    } else {
-      const p = TITIK[this.data.tipe];
-      shape.moveTo(p[0][0], p[0][1]);
-      for (let i = 1; i < p.length; i++) shape.lineTo(p[i][0], p[i][1]);
-      shape.closePath();
-    }
-    const geo = new THREE.ExtrudeGeometry(shape, {depth: 0.03, bevelEnabled: false});
-    const mat = new THREE.MeshStandardMaterial({color: this.data.warna, roughness: .5});
-    this.el.setObject3D("mesh", new THREE.Mesh(geo, mat));
-  }
-});
-
 /* ===== Panel rumus ===== */
 const panel = document.getElementById("rumus");
 const hint  = document.getElementById("hint");
@@ -210,7 +161,7 @@ function tampilkanRumus(kunci) {
 function sembunyikanRumus(){ panel.classList.remove("show"); }
 document.getElementById("tutup").addEventListener("click", sembunyikanRumus);
 
-/* ===== Komponen: klik bangun -> tampilkan rumus ===== */
+/* ===== Komponen: ketuk bangun -> tampilkan rumus ===== */
 AFRAME.registerComponent("klik-rumus", {
   schema: { bentuk: {type:"string"} },
   init: function () {
