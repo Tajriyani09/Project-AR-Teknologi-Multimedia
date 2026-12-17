@@ -50,7 +50,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent !important
 </head>
 <body>
 
-<div id="versi">Versi 6 · animasi maju-mundur</div>
+<div id="versi">Versi 7 · animasi maju-mundur</div>
 <div id="status">Arahkan kamera ke marker</div>
 <div id="hint">Ketuk bangun datar untuk melihat rumus</div>
 
@@ -142,8 +142,8 @@ const RUMUS = {
 
 /* ===== Pengaturan animasi maju-mundur (ubah angkanya di sini) ===== */
 const GERAK = {
-  jarak:  0.15,  // seberapa jauh bangun datar bergerak (satuan marker; makin besar makin jauh)
-  durasi: 280,   // lama satu arah dalam milidetik (maju saja, atau mundur saja)
+  jarak:  0.3,   // seberapa jauh bangun datar bergerak (satuan marker; makin besar makin jauh)
+  durasi: 300,   // lama satu arah dalam milidetik (maju saja, atau mundur saja)
   ulang:  2,     // jumlah bolak-balik (1 kali = maju lalu mundur)
   sumbu:  "z"    // "z" = maju-mundur (mendekat/menjauh dari kamera), "y" = naik-turun, "x" = kiri-kanan
 };
@@ -234,29 +234,40 @@ function terlihat(obj) {
   return true;
 }
 
-/* ===== Animasi maju-mundur saat bangun datar diketuk ===== */
+/* ===== Animasi maju-mundur (digerakkan langsung lewat requestAnimationFrame) ===== */
+const gerakAktif = new WeakMap();
+
 function gerakMajuMundur(el) {
-  // Hormati pengaturan "kurangi gerakan" milik perangkat
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const pos = el.object3D.position;
+  const sumbu = ["x", "y", "z"].indexOf(GERAK.sumbu) >= 0 ? GERAK.sumbu : "z";
 
-  const tujuan = {
-    x: GERAK.jarak + " 0 0",
-    y: "0 " + GERAK.jarak + " 0",
-    z: "0 0 " + GERAK.jarak
-  }[GERAK.sumbu] || ("0 0 " + GERAK.jarak);
+  // Hentikan animasi sebelumnya bila ada, mulai dari posisi awal
+  if (gerakAktif.has(el)) cancelAnimationFrame(gerakAktif.get(el));
+  pos.set(0, 0, 0);
 
-  // Mulai dari posisi awal supaya ketukan berulang tidak membuat bentuk "nyangkut"
-  el.removeAttribute("animation__gerak");
-  el.setAttribute("position", "0 0 0");
-  el.setAttribute("animation__gerak",
-    "property: position; from: 0 0 0; to: " + tujuan +
-    "; dur: " + GERAK.durasi + "; easing: easeInOutQuad; dir: alternate; loop: " + (GERAK.ulang * 2));
+  const total = GERAK.durasi * 2 * GERAK.ulang;
+  const mulai = performance.now();
+
+  function langkah(now) {
+    const t = Math.min((now - mulai) / total, 1);
+    // 0 -> 1 -> 0 setiap siklus (maju lalu mundur), halus
+    const nilai = (1 - Math.cos(t * Math.PI * 2 * GERAK.ulang)) / 2;
+    pos[sumbu] = GERAK.jarak * nilai;
+
+    if (t < 1) {
+      gerakAktif.set(el, requestAnimationFrame(langkah));
+    } else {
+      pos.set(0, 0, 0);
+      gerakAktif.delete(el);
+    }
+  }
+  gerakAktif.set(el, requestAnimationFrame(langkah));
 }
 
 function pilih(el) {
   tampilkanRumus(el.dataset.bentuk);
 
-  // Efek membesar sebentar (tetap seperti sebelumnya)
+  // Efek membesar sebentar
   const s = el.object3D.scale;
   const asli  = s.x + " " + s.y + " " + s.z;
   const besar = (s.x * 1.3) + " " + (s.y * 1.3) + " " + (s.z * 1.3);
@@ -264,7 +275,7 @@ function pilih(el) {
   el.setAttribute("animation__pop",
     "property: scale; from: " + besar + "; to: " + asli + "; dur: 250; easing: easeOutBack");
 
-  // Gerak maju-mundur (baru)
+  // Gerak maju-mundur
   gerakMajuMundur(el);
 }
 
@@ -299,11 +310,6 @@ document.querySelectorAll(".clickable").forEach(function (el) {
     hint.textContent = "File " + src + " gagal dimuat, memakai bentuk cadangan";
     hint.classList.remove("hide");
     bentukCadangan(el, el.dataset.bentuk);
-  });
-
-  // Setelah animasi maju-mundur selesai, pastikan bentuk kembali tepat ke posisi awal
-  el.addEventListener("animationcomplete__gerak", function () {
-    el.setAttribute("position", "0 0 0");
   });
 });
 
