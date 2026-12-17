@@ -50,7 +50,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent !important
 </head>
 <body>
 
-<div id="versi">Versi 5 · latar pink</div>
+<div id="versi">Versi 6 · animasi maju-mundur</div>
 <div id="status">Arahkan kamera ke marker</div>
 <div id="hint">Ketuk bangun datar untuk melihat rumus</div>
 
@@ -140,6 +140,14 @@ const RUMUS = {
                    svg:'<polygon points="50,8 80,38 50,92 20,38"/>'}
 };
 
+/* ===== Pengaturan animasi maju-mundur (ubah angkanya di sini) ===== */
+const GERAK = {
+  jarak:  0.15,  // seberapa jauh bangun datar bergerak (satuan marker; makin besar makin jauh)
+  durasi: 280,   // lama satu arah dalam milidetik (maju saja, atau mundur saja)
+  ulang:  2,     // jumlah bolak-balik (1 kali = maju lalu mundur)
+  sumbu:  "z"    // "z" = maju-mundur (mendekat/menjauh dari kamera), "y" = naik-turun, "x" = kiri-kanan
+};
+
 /* ===== Bentuk cadangan (dipakai otomatis bila file GLB gagal dimuat) ===== */
 const TITIK = {
   persegi:        [[-0.12,-0.12],[0.12,-0.12],[0.12,0.12],[-0.12,0.12]],
@@ -225,14 +233,39 @@ function terlihat(obj) {
   while (obj) { if (obj.visible === false) return false; obj = obj.parent; }
   return true;
 }
+
+/* ===== Animasi maju-mundur saat bangun datar diketuk ===== */
+function gerakMajuMundur(el) {
+  // Hormati pengaturan "kurangi gerakan" milik perangkat
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const tujuan = {
+    x: GERAK.jarak + " 0 0",
+    y: "0 " + GERAK.jarak + " 0",
+    z: "0 0 " + GERAK.jarak
+  }[GERAK.sumbu] || ("0 0 " + GERAK.jarak);
+
+  // Mulai dari posisi awal supaya ketukan berulang tidak membuat bentuk "nyangkut"
+  el.removeAttribute("animation__gerak");
+  el.setAttribute("position", "0 0 0");
+  el.setAttribute("animation__gerak",
+    "property: position; from: 0 0 0; to: " + tujuan +
+    "; dur: " + GERAK.durasi + "; easing: easeInOutQuad; dir: alternate; loop: " + (GERAK.ulang * 2));
+}
+
 function pilih(el) {
   tampilkanRumus(el.dataset.bentuk);
+
+  // Efek membesar sebentar (tetap seperti sebelumnya)
   const s = el.object3D.scale;
   const asli  = s.x + " " + s.y + " " + s.z;
   const besar = (s.x * 1.3) + " " + (s.y * 1.3) + " " + (s.z * 1.3);
   el.removeAttribute("animation__pop");
   el.setAttribute("animation__pop",
     "property: scale; from: " + besar + "; to: " + asli + "; dur: 250; easing: easeOutBack");
+
+  // Gerak maju-mundur (baru)
+  gerakMajuMundur(el);
 }
 
 document.addEventListener("click", function (ev) {
@@ -266,6 +299,11 @@ document.querySelectorAll(".clickable").forEach(function (el) {
     hint.textContent = "File " + src + " gagal dimuat, memakai bentuk cadangan";
     hint.classList.remove("hide");
     bentukCadangan(el, el.dataset.bentuk);
+  });
+
+  // Setelah animasi maju-mundur selesai, pastikan bentuk kembali tepat ke posisi awal
+  el.addEventListener("animationcomplete__gerak", function () {
+    el.setAttribute("position", "0 0 0");
   });
 });
 
